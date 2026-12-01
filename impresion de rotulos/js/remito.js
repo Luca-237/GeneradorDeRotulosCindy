@@ -3,8 +3,12 @@
 //  Copia el talonario "R" de Cindy (imprenta Impregraf). Las medidas salen de
 //  la foto del remito 0104-00001285 (hoja entera, 4,3 px por mm): márgenes,
 //  recuadros, encabezados y la posición de cada dato.
-//  - completo: formulario + datos (hoja A4 en blanco)
-//  - datos: solo los datos (para imprimir encima del talonario preimpreso)
+//  - Remito R: en papel van solo los datos, encima del talonario preimpreso;
+//    el formulario se ve en gris en la vista previa, como guía.
+//  - Remito X (o.x): no tiene hoja preimpresa; se imprime COMPLETO (formulario
+//    + datos) en una hoja A4 en blanco. Mismo diseño con la letra X, la leyenda
+//    "DOCUMENTO NO VÁLIDO COMO FACTURA" y sin el pie de imprenta/C.A.I.
+//    Los datos, como en la hoja "Remito a clientes Nuevo X" de la planilla.
 //  Cada dato va en un <g data-campo="..."> que se puede correr (o.pos, en mm):
 //  la vista (js/vistas/remitos.js) los deja arrastrar con el mouse.
 // =====================================================================
@@ -170,7 +174,7 @@
 
   // ---------- Formulario (lo que trae impreso el talonario) ----------
   // M: { empresa, imprenta, marca } del talonario (ver MODELOS). Sin M, el de Cindy Villa María.
-  function formulario(M = {}) {
+  function formulario(M = {}, o = {}) {
     const E = M.empresa || FORMULARIO.empresa, I = M.imprenta || FORMULARIO.imprenta;
     const g = [], c = B.cab;
     // Encabezado
@@ -191,8 +195,14 @@
     g.push(t(110.3, 47.1, E.email, { tam: 2.8, anclar: "end", max: 46 }));
     // Letra del comprobante
     g.push(`<rect x="113.4" y="25.5" width="18.5" height="12.8" rx="2" fill="#262626"/>`);
-    g.push(t(122.65, 33.6, FORMULARIO.letra, { tam: 9.5, peso: 700, anclar: "middle", color: "#fff" }));
-    g.push(t(122.65, 37.2, FORMULARIO.codigo, { tam: 1.8, peso: 700, anclar: "middle", color: "#fff", max: 17 }));
+    if (o.x) {
+      // Remito X: no es comprobante fiscal (sin código de AFIP)
+      g.push(t(122.65, 35.4, "X", { tam: 10.5, peso: 700, anclar: "middle", color: "#fff" }));
+      g.push(t(162.8, 17.4, "DOCUMENTO NO VÁLIDO COMO FACTURA", { tam: 2.3, peso: 700, anclar: "middle", max: 72 }));
+    } else {
+      g.push(t(122.65, 33.6, FORMULARIO.letra, { tam: 9.5, peso: 700, anclar: "middle", color: "#fff" }));
+      g.push(t(122.65, 37.2, FORMULARIO.codigo, { tam: 1.8, peso: 700, anclar: "middle", color: "#fff", max: 17 }));
+    }
     g.push(t(140.1, 34.1, "Fecha:", { tam: 2.4 }));
     g.push(t(126.6, 47.9, E.fiscal, { tam: 1.75, largo: 73.2, ajuste: "spacingAndGlyphs" }));
 
@@ -228,7 +238,8 @@
     g.push(t(135.4, 263.8, "Firma:", { tam: 2 }), linea(142.9, 264.1, 200.5, 264.1, { puntos: true }));
     g.push(t(135.4, 268.4, "D.N.I. Nº:", { tam: 2 }), linea(145.2, 268.7, 200.5, 268.7, { puntos: true }));
 
-    // Datos de la imprenta y del C.A.I.
+    // Datos de la imprenta y del C.A.I. (el remito X no los lleva)
+    if (o.x) return g.join("");
     const m = B.imprenta;
     g.push(caja(B.izq, m.y1, B.der, m.y2));
     g.push(t(9.3, 282, I.nombre, { tam: 5.3, peso: 700, estilo: "italic", largo: 24.4, ajuste: "spacingAndGlyphs" }));
@@ -245,7 +256,7 @@
 
   // ---------- Datos (lo que se completaba en la planilla) ----------
   // Cada campo en su grupo, corrido según pos[campo] = {x, y} en mm
-  function datos(d, pos) {
+  function datos(d, pos, o = {}) {
     const g = [];
     const grupo = (k, contenido, extraY = 0) => {
       if (!contenido) return;
@@ -253,7 +264,9 @@
       g.push(`<g data-campo="${k}" transform="translate(${+c.x.toFixed(2)} ${+(c.y + extraY).toFixed(2)})">${contenido}</g>`);
     };
     if (d.numero) grupo("numero", t(138.9, 23.9, `N° ${d.numero.replace("-", "- ")}`, { tam: 5.65, max: 62 }));
-    grupo("fecha", dato(137, 45.5, R.remito.fechaTexto(d.fecha), { tam: 10 * PT }));
+    // Remito X: fecha grande al lado de "Fecha:", partida (día / mes / año), como la planilla
+    if (o.x) grupo("fecha", dato(151, 35.6, fechaTexto(d.fecha).split("/").join(" / "), { tam: 14 * PT, max: 48 }));
+    else grupo("fecha", dato(137, 45.5, fechaTexto(d.fecha), { tam: 10 * PT }));
     // Cliente
     grupo("nombre", dato(27.2, 58.7, d.nombre, { max: 116 }));
     grupo("direccion", dato(27.2, 67.7, d.direccion, { max: 116 }));
@@ -265,7 +278,7 @@
     grupo("iva", dato(160, 56.4, d.iva, { max: 40 }));
     grupo("cuit", dato(195.6, 65.4, cuitTexto(d.dni), { anclar: "end", max: 44 }));
     grupo("iibb", dato(195.6, 70.4, d.iibb, { anclar: "end", tam: 3.5, max: 44 }));
-    grupo("factura", dato(37.6, 84.2, d.factura ? `Nro De Factura: ${d.factura}` : "", { max: 80 }));
+    grupo("factura", dato(37.6, 84.2, d.factura ? `Nro De Factura: ${d.factura}` : "", { max: 50.8 }));
     grupo("venta", dato(110.5, 83.8, d.venta, { max: 88 }));
     // Cuerpo
     const c = armarCuerpo(d, pos);
@@ -358,6 +371,7 @@
       const c = corrimiento(pos, k);
       g.push(`<g data-campo="${k}" transform="translate(${+c.x.toFixed(2)} ${+c.y.toFixed(2)})">${contenido}</g>`);
     };
+    if (d.numero) grupo("numero", t(138.9, 23.9, `N° ${d.numero}`, { tam: 5.65, max: 62 }));
     grupo("fecha", dato(150.5, 36.2, fechaTexto(d.fecha)));
     // Cliente: nombre, domicilio y "LOCALIDAD, PROVINCIA." a la izquierda; CP y TEL en el medio
     grupo("nombre", dato(TB.x, 62.5, d.nombre, { max: 55 }));
@@ -403,16 +417,24 @@
   };
   const modelo = m => MODELOS[m] || MODELOS.villamaria;
   const campos = m => modelo(m).campos;
-  const revisarModelo = (d, pos, m) => modelo(m).revisar(d, pos);
+
+  // Remito X de Cindy: el transporte va en "Empresa de Transporte" (abajo), como en la planilla,
+  // y no en el cuerpo. Travel Blue ya lo pone solo con el nombre, fuera del cuerpo.
+  const paraX = (d, m) => (m === "travelblue" ? d : {
+    ...d, transporte: "", empresaTransporte: d.empresaTransporte || d.transporteNombre || "",
+  });
+  const revisarModelo = (d, pos, m, o = {}) => modelo(m).revisar(o.x ? paraX(d, m) : d, pos);
 
   // Hoja entera. o.completo: con el formulario; o.dx/o.dy: corrimiento de toda la hoja (mm);
-  // o.pos: corrimiento de cada dato { campo: {x, y} } (mm); o.modelo: "villamaria" | "cordoba" | "travelblue".
+  // o.pos: corrimiento de cada dato { campo: {x, y} } (mm); o.modelo: "villamaria" | "cordoba" | "travelblue";
+  // o.x: remito X (clase "remito-x": css/remito.css lo imprime entero, formulario incluido).
   function svg(d, o = {}) {
     const M = modelo(o.modelo);
+    const dd = o.x ? paraX(d, o.modelo) : d;
     const mover = o.dx || o.dy ? ` transform="translate(${+o.dx || 0} ${+o.dy || 0})"` : "";
-    return `<svg class="remito" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 297" width="210mm" height="297mm" role="img" aria-label="Remito">` +
+    return `<svg class="remito${o.x ? " remito-x" : ""}" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 297" width="210mm" height="297mm" role="img" aria-label="Remito${o.x ? " X" : ""}">` +
       `<rect width="210" height="297" fill="#fff"/>` +
-      `<g${mover}>${o.completo !== false ? `<g class="formulario">${formulario(M)}</g>` : ""}<g class="datos">${M.datos(d, o.pos || {})}</g></g></svg>`;
+      `<g${mover}>${o.completo !== false ? `<g class="formulario">${formulario(M, { x: o.x })}</g>` : ""}<g class="datos">${M.datos(dd, o.pos || {}, { x: o.x })}</g></g></svg>`;
   }
 
   // Comprime los textos que no entran en su lugar (data-max, en mm). La hoja tiene que estar en pantalla.

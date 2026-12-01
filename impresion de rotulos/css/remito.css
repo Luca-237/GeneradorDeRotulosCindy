@@ -42,6 +42,8 @@
   .remito g[data-campo].elegido .zona { fill:rgba(232,78,27,.12); stroke:#e84e1b; stroke-width:.35; stroke-dasharray:none; }
   /* La hoja preimpresa se ve en gris, como guía: no se imprime */
   .remito .formulario { opacity:.38; }
+  /* Remito X: el formulario también se imprime, así que se ve normal */
+  .remito.remito-x .formulario { opacity:1; }
 }
 
 /* ---------- Impresión ---------- */
@@ -59,6 +61,9 @@
   /* Corrección de la impresora ("Corregir impresora", js/vistas/remitos.js): solo al imprimir.
      Dentro del SVG, 1px de CSS = 1 unidad del dibujo = 1 mm */
   .remito .datos { transform:translate(var(--rm-dx, 0px), var(--rm-dy, 0px)); }
+  /* Remito X (hoja en blanco): se imprime ENTERO, formulario incluido, y la corrección
+     de la impresora mueve todo junto (datos y formulario) */
+  .remito.remito-x .formulario { display:inline !important; transform:translate(var(--rm-dx, 0px), var(--rm-dy, 0px)); }
   body.vista-remitos .remito-hoja { width:210mm; height:296.5mm; overflow:hidden; background:#fff; box-shadow:none; break-after:avoid; page-break-after:avoid; }
   body.vista-remitos .remito-hoja .remito { display:block; width:210mm; height:297mm; }
   body.vista-remitos .remito-hoja, body.vista-remitos .remito-hoja * { -webkit-print-color-adjust:exact; print-color-adjust:exact; }

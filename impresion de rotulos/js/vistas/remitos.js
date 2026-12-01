@@ -17,7 +17,14 @@
   const TRAVELBLUE = { remito: "travelblue", posLocal: "remitos.posiciones.travelblue.v1", posiciones: "remito_posiciones_travelblue" };
   const esSuper = () => !!(R.estado && R.estado.perfil && R.estado.perfil.rol === "superadmin");
   const esTravelBlue = () => esSuper() && $("rm-tipo").value === "travelblue";
-  const cfg = () => (esTravelBlue() ? TRAVELBLUE : R.sucursal.config());
+  // Remito X (selector "Comprobante"): hoja en blanco, se imprime completo. Mismo talonario que el R
+  // de la sucursal (o de Travel Blue), pero sus posiciones se guardan aparte.
+  const esX = () => $("rm-letra").value === "x";
+  const cfgBase = () => (esTravelBlue() ? TRAVELBLUE : R.sucursal.config());
+  const cfg = () => {
+    const c = cfgBase();
+    return esX() ? { ...c, posLocal: c.posLocal.replace(/\.v1$/, ".x.v1"), posiciones: c.posiciones + "_x" } : c;
+  };
   const modeloActual = () => cfg().remito;
   const lsPos = () => cfg().posLocal;
   const clavePos = () => cfg().posiciones;
@@ -68,6 +75,7 @@
   function leerDatos() {
     const transporte = up($("rm-transporte").value);
     return {
+      numero: esX() ? up($("rm-numero-x").value) : "", // el R trae el número impreso
       fecha: $("rm-fecha").value,
       nombre: up($("rm-nombre").value), direccion: up($("rm-direccion").value),
       ciudad: up($("rm-ciudad").value), provincia: up($("rm-provincia").value),
@@ -88,9 +96,12 @@
   // Lo que cambia con la sucursal o el tipo de remito: el talonario, los campos y las posiciones
   // guardadas (Córdoba usa el mismo talonario que Villa María, en otra impresora)
   function aplicarModelo() {
-    const tb = esTravelBlue();
+    const tb = esTravelBlue(), x = esX();
     $("rm-tel-wrap").hidden = !tb;          // Travel Blue lleva el teléfono del cliente
-    $("rm-prefijo-wrap").hidden = tb;       // y el transporte solo con su nombre
+    $("rm-prefijo-wrap").hidden = tb || x;  // y el transporte solo con su nombre (en el X, va abajo)
+    $("rm-numero-x-wrap").hidden = !x;
+    $("rm-hint-r").hidden = x;
+    $("rm-hint-x").hidden = !x;
     elegido = null;
     cargarPos();
     posComun = null;
@@ -106,7 +117,7 @@
   // ---------- Avisos (renglones de más, valor inválido) ----------
   // El número y el C.A.I. vienen en la hoja preimpresa: no se controlan acá.
   function avisos(d) {
-    const a = [...R.remito.revisar(d, pos, modeloActual())];
+    const a = [...R.remito.revisar(d, pos, modeloActual(), { x: esX() })];
     if (Number.isNaN(R.remito.leerPlata(d.valor))) a.push("El valor declarado no es un número (ej: 873790 o 873.790,00).");
     if (!d.nombre) a.push("Falta el nombre del cliente.");
     return a;
@@ -120,7 +131,9 @@
     timer = setTimeout(() => {
       const d = leerDatos();
       dibujar(d);
-      $("remito-head").textContent = modeloActual() === "travelblue"
+      $("remito-head").textContent = esX()
+        ? `Vista previa · Remito X${modeloActual() === "travelblue" ? " de Travel Blue" : ""}: se imprime completo (dibujo y datos) en una hoja A4 en blanco.`
+        : modeloActual() === "travelblue"
         ? "Vista previa · Travel Blue: en gris, el talonario de Travel Blue (no se imprime); en negro, los datos que salen en papel."
         : modeloActual() === "cordoba"
         ? `Vista previa · ${R.sucursal.nombre()}: en gris, la hoja preimpresa con los datos de Córdoba (no se imprime); en negro, los datos que salen en papel.`
@@ -144,7 +157,7 @@
     cont.style.setProperty("--rm-dx", (+$("rm-x").value || 0) + "px");
     cont.style.setProperty("--rm-dy", (+$("rm-y").value || 0) + "px");
     cont.innerHTML = `<div class="remito-hoja${$("rm-zoom").value === "real" ? " real" : ""}">` +
-      R.remito.svg(d, { completo: true, pos, modelo: modeloActual() }) + `</div>`;
+      R.remito.svg(d, { completo: true, pos, modelo: modeloActual(), x: esX() }) + `</div>`;
     R.remito.ajustar(cont);
     marcarZonas();
   }
@@ -306,7 +319,7 @@
   function guardarPreferencias() {
     try {
       localStorage.setItem(LS_PREFS, JSON.stringify({
-        x: $("rm-x").value, y: $("rm-y").value, zoom: $("rm-zoom").value,
+        x: $("rm-x").value, y: $("rm-y").value, zoom: $("rm-zoom").value, letra: $("rm-letra").value,
         letras: $("rm-letras").checked, prefijo: $("rm-transporte-prefijo").checked,
       }));
     } catch (e) {}
@@ -315,6 +328,7 @@
     let p = {};
     try { p = JSON.parse(localStorage.getItem(LS_PREFS)) || {}; } catch (e) {}
     $("rm-zoom").value = p.zoom === "real" ? "real" : "ajustar";
+    $("rm-letra").value = p.letra === "x" ? "x" : "r";
     cargarPos();
     $("rm-x").value = p.x || 0;
     $("rm-y").value = p.y || 0;
@@ -462,7 +476,7 @@
   function limpiarRemito() {
     actual = null;
     ["rm-nombre", "rm-direccion", "rm-ciudad", "rm-provincia", "rm-cp", "rm-dni", "rm-iibb", "rm-factura",
-      "rm-detalle", "rm-leyendas", "rm-valor", "rm-emp-transp", "rm-cuit-transp", "rm-obs", "rm-tel"].forEach(id => { $(id).value = ""; });
+      "rm-detalle", "rm-leyendas", "rm-valor", "rm-emp-transp", "rm-cuit-transp", "rm-obs", "rm-tel", "rm-numero-x"].forEach(id => { $(id).value = ""; });
     $("rm-iva").value = ""; $("rm-venta").value = "";
     $("rm-bultos").value = 1; $("rm-fecha").value = hoyISO();
     armarTransportes("");
@@ -516,6 +530,12 @@
     cargarPreferencias();
     R.sucursal.alCambiar(() => { $("rm-tipo").value = "cindy"; aplicarModelo(); });
     $("rm-tipo").addEventListener("change", aplicarModelo);
+    // Remito X: como la planilla, los bultos van también en letras ("( UN ) BULTO CERRADO")
+    $("rm-letra").addEventListener("change", () => {
+      if (esX()) $("rm-letras").checked = true;
+      aplicarModelo();
+    });
+    aplicarModelo();
   }
 
   R.vistaRemitos = { iniciar, render, restaurarVista, mostrarVista };

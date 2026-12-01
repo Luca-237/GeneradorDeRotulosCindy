@@ -332,6 +332,31 @@ Lo único que necesita conexión: entrar con una contraseña nueva, la administr
 
 Probado el 01/12/2026 con una base simulada que se cae a voluntad (los pedidos pasan por el fetch real con reintentos): entrar sin base (< 1 s con la copia), alta y edición de cliente sin base (se juntan en un solo cambio), edición de cliente existente, remitente "para todos" sin base, subida automática a los 20 s y con Reintentar (id local → real), sucursal sin copia (aviso), PC sin copia (mensaje en el login), contraseña sin conexión (mensaje), salir con cambios pendientes (confirmación), y la página abriendo con el servidor apagado (service worker). Versión `?v=20261201.1`.
 
+## 8 septies. Remito X: hoja en blanco, se imprime completo (01/12/2026)
+
+El remito X no tiene hoja preimpresa. Se imprime **entero** (formulario y datos) en una hoja A4 en blanco. Ejemplo: la hoja "Remito a clientes Nuevo X" de la planilla "Imprimir remito NUEVO". Esa hoja tampoco dibuja el formulario (no tiene bordes ni imágenes); solo ubica los datos.
+
+- **Selector "Comprobante"** (arriba de la pestaña, para todos): "Remito R · hoja preimpresa" o "Remito X · hoja en blanco". Se recuerda en cada computadora (`remitos.prefs.v1` → `letra`).
+- **Dibujo** (`R.remito.svg(d, { x: true })`): el mismo talonario del R de la sucursal (o de Travel Blue), con estos cambios:
+  - Letra **X** en el recuadro negro, sin "CÓDIGO N°".
+  - La leyenda **"DOCUMENTO NO VÁLIDO COMO FACTURA"** arriba del número.
+  - **Sin** el pie de imprenta ni el C.A.I. (no es comprobante fiscal).
+  - El SVG lleva la clase `remito-x`. En `css/remito.css`, `.remito.remito-x .formulario` se imprime y se ve sin gris. "Corregir impresora" mueve formulario y datos juntos.
+- **Datos como en la hoja X de la planilla** (`paraX()` en `js/remito.js`):
+  - Fecha grande al lado de "Fecha:", partida ("25 / 11 / 2026", 14 pt).
+  - El transporte va en "Empresa de Transporte" (abajo) y no en el cuerpo, salvo que se escriba otra empresa a mano. En Travel Blue el transporte queda donde ya iba.
+  - Al pasar a X se marca "Cantidad también en letras" ("1 · ( UN ) BULTO CERRADO"), como la planilla; se puede desmarcar.
+  - **Número opcional** ("Número (opcional)", solo en X): numeración interna, texto libre. No se controla.
+- **Posiciones:** el X guarda las suyas aparte de las del R.
+  - Por PC: `remitos.posiciones.x.v1`, `remitos.posiciones.cordoba.x.v1`, `remitos.posiciones.travelblue.x.v1`.
+  - Para todos: `remito_posiciones_x`, `remito_posiciones_cordoba_x`, `remito_posiciones_travelblue_x`. La última solo la lee un superadmin, porque contiene "travelblue".
+- **Probado** con una base falsa, en el navegador y con PDF de Chrome sin ventana:
+  - X: una hoja A4 con formulario y datos.
+  - R: sigue imprimiendo solo los datos.
+  - Al cambiar de R a X, cada uno conserva sus posiciones.
+  - El Travel Blue X no se probó: el usuario de prueba es operador.
+  - Versión `?v=20261201.3`.
+
 ## 9. Limitaciones y próximos pasos
 
 - **Remitente de Travel Blue:** hecho el 26/10/2026 (ver 8 bis). La variante vieja con "CANT. DE BULTOS DE ESTE ENVIO" no se implementó: la plantilla nueva dice "TOTAL DE BULTOS".
