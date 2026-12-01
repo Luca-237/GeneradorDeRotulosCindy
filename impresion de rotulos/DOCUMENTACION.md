@@ -357,6 +357,12 @@ El remito X no tiene hoja preimpresa. Se imprime **entero** (formulario y datos)
   - El Travel Blue X no se probó: el usuario de prueba es operador.
   - Versión `?v=20261201.3`.
 
+## 8 octies. Hojas por remito: el R sale 3 veces (01/12/2026)
+
+- La hoja preimpresa del remito R son **3 hojas** (original, duplicado y triplicado) y las 3 tienen que salir impresas. "Hojas por remito" (en "Impresión") vale **3 para el R** y **1 para el X**. Se recuerda en cada PC, aparte para cada letra (`remitos.prefs.v1` → `copias_r` / `copias_x`).
+- Al imprimir, `imprimir()` clona la hoja (`.remito-hoja.copia`, oculta en pantalla) y en papel sale una por página (`break-after:page`, salvo la última). Las copias se borran con `afterprint`.
+- Probado con el botón real (con `window.print` anulado) y un PDF de Chrome sin ventana: el R salió en **3 páginas A4** iguales, solo con los datos, y el X en 1. Versión `?v=20261201.4`.
+
 ## 9. Limitaciones y próximos pasos
 
 - **Remitente de Travel Blue:** hecho el 26/10/2026 (ver 8 bis). La variante vieja con "CANT. DE BULTOS DE ESTE ENVIO" no se implementó: la plantilla nueva dice "TOTAL DE BULTOS".

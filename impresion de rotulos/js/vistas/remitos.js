@@ -320,6 +320,7 @@
     try {
       localStorage.setItem(LS_PREFS, JSON.stringify({
         x: $("rm-x").value, y: $("rm-y").value, zoom: $("rm-zoom").value, letra: $("rm-letra").value,
+        ["copias_" + $("rm-letra").value]: $("rm-copias").value, ["copias_" + (esX() ? "r" : "x")]: copiasGuardadas(esX() ? "r" : "x"),
         letras: $("rm-letras").checked, prefijo: $("rm-transporte-prefijo").checked,
       }));
     } catch (e) {}
@@ -329,6 +330,7 @@
     try { p = JSON.parse(localStorage.getItem(LS_PREFS)) || {}; } catch (e) {}
     $("rm-zoom").value = p.zoom === "real" ? "real" : "ajustar";
     $("rm-letra").value = p.letra === "x" ? "x" : "r";
+    $("rm-copias").value = copiasGuardadas($("rm-letra").value);
     cargarPos();
     $("rm-x").value = p.x || 0;
     $("rm-y").value = p.y || 0;
@@ -461,6 +463,15 @@
   }
 
   // ---------- Imprimir ----------
+  // Hojas por remito (por PC, aparte para R y X). R: 3 (original, duplicado, triplicado). X: 1.
+  function copiasGuardadas(letra) {
+    let p = {};
+    try { p = JSON.parse(localStorage.getItem(LS_PREFS)) || {}; } catch (e) {}
+    const n = parseInt(p["copias_" + letra], 10);
+    return n >= 1 && n <= 10 ? n : (letra === "x" ? 1 : 3);
+  }
+  const copias = () => Math.max(1, Math.min(10, parseInt($("rm-copias").value, 10) || 1));
+
   async function imprimir() {
     const d = leerDatos();
     if (!d.nombre) return $("rm-nombre").focus();
@@ -470,6 +481,14 @@
     render(); clearTimeout(timer);
     // dibujo inmediato (sin esperar el render diferido). En papel sale solo lo negro (css/remito.css)
     dibujar(d);
+    // Copias: la misma hoja repetida, una por página (se sacan después de imprimir)
+    const hoja = $("remito-hojas").querySelector(".remito-hoja");
+    for (let i = 1; i < copias(); i++) {
+      const c = hoja.cloneNode(true);
+      c.classList.add("copia");
+      $("remito-hojas").appendChild(c);
+    }
+    window.addEventListener("afterprint", () => $("remito-hojas").querySelectorAll(".remito-hoja.copia").forEach(n => n.remove()), { once: true });
     window.print();
   }
 
@@ -533,6 +552,7 @@
     // Remito X: como la planilla, los bultos van también en letras ("( UN ) BULTO CERRADO")
     $("rm-letra").addEventListener("change", () => {
       if (esX()) $("rm-letras").checked = true;
+      $("rm-copias").value = copiasGuardadas($("rm-letra").value);
       aplicarModelo();
     });
     aplicarModelo();
