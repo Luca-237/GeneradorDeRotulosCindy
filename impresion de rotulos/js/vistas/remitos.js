@@ -245,9 +245,9 @@
   async function guardarPosComun() {
     if (!(await confirmar("¿Guardar estas posiciones para todos? Las computadoras que nunca movieron un dato van a usar estas.", { aceptar: "Guardar para todos" }))) return;
     try {
-      await R.api.config.guardar(clavePos(), pos);
+      const res = await R.api.config.guardar(clavePos(), pos);
       posComun = JSON.parse(JSON.stringify(pos));
-      toast("Posiciones guardadas para todos los usuarios.");
+      toast(res && res._pendiente ? R.respaldo.TEXTO_PENDIENTE : "Posiciones guardadas para todos los usuarios.");
     } catch (e) { toast(e.message, "error"); }
   }
 
@@ -441,7 +441,7 @@
       await R.vistaClientes.recargar();
       actual = R.vistaClientes.lista().find(c => c.id === fila.id) || fila;
       recordarIva();
-      toast(destino ? "Ficha del cliente actualizada." : "Cliente guardado.");
+      toast(fila._pendiente ? R.respaldo.TEXTO_PENDIENTE : destino ? "Ficha del cliente actualizada." : "Cliente guardado.", "ok", fila._pendiente ? 6000 : 3500);
     } catch (e) { toast(e.message, "error"); }
     finally { $("rm-guardar-cliente").disabled = false; actualizarEstado(); }
   }

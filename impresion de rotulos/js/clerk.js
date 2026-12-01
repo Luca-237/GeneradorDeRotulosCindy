@@ -57,6 +57,7 @@
   const hayClerk = () => !!clerk;
   const conSesion = () => !!(clerk && clerk.session && clerk.user);
   const token = async () => (conSesion() ? await clerk.session.getToken() : null);
+  const usuarioId = () => (conSesion() ? clerk.user.id : null);
 
   function abrirIngreso() {
     clerk.openSignIn({ forceRedirectUrl: location.href, signUpForceRedirectUrl: location.href });
@@ -66,5 +67,5 @@
 
   function alCambiar(cb) { if (clerk) clerk.addListener(cb); }
 
-  R.clerk = { configurado, cargar, hayClerk, conSesion, token, abrirIngreso, salir, alCambiar };
+  R.clerk = { configurado, cargar, hayClerk, conSesion, token, usuarioId, abrirIngreso, salir, alCambiar };
 })(window.Rotulos);

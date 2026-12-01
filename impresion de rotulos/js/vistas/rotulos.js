@@ -215,9 +215,9 @@
     const r = remitenteActual();
     const lineas = [1, 2, 3, 4].map(i => up($("rem" + i).value));
     try {
-      await R.api.config.guardar(r.clave, lineas);
+      const res = await R.api.config.guardar(r.clave, lineas);
       remitentes[r.clave] = lineas;
-      toast(`Remitente de ${r.nombre} guardado para todos los usuarios.`);
+      toast(res && res._pendiente ? R.respaldo.TEXTO_PENDIENTE : `Remitente de ${r.nombre} guardado para todos los usuarios.`);
     } catch (e) { toast(e.message, "error"); }
   }
 

@@ -26,3 +26,10 @@ RewriteRule "^(supabase|datos-privados)(/|$)" - [R=404,L]
 <IfModule mod_headers.c>
   Header set X-Robots-Tag "noindex, nofollow"
 </IfModule>
+
+# 5) El service worker (sw.js) se revisa siempre: así toma enseguida cada despliegue
+<IfModule mod_headers.c>
+  <Files "sw.js">
+    Header set Cache-Control "no-cache"
+  </Files>
+</IfModule>

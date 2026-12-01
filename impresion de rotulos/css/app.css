@@ -228,3 +228,15 @@ body { margin:0; color:#1a1a1a; }   /* el color de antes (en pantalla lo pisa la
     .tabla td { display:block; border:0; padding:3px 0; }
   }
 }
+
+/* ---------- Respaldo sin conexión (js/respaldo.js) ---------- */
+@media screen {
+  .respaldo-bar { display:flex; align-items:center; gap:10px; margin:10px 0 0; padding:9px 12px; border-radius:10px; background:var(--encabezado); color:var(--texto); font-size:13.5px; line-height:1.35; }
+  .respaldo-bar.sin-base { background:var(--naranja-suave); color:var(--naranja-texto); }
+  .respaldo-bar .respaldo-ico { flex:none; display:inline-flex; }
+  .respaldo-bar .respaldo-ico svg { width:18px; height:18px; }
+  .respaldo-bar .respaldo-txt { flex:1; min-width:0; }
+  .respaldo-bar .btn-mini { flex:none; padding:6px 11px; }
+  .sucursal-bar { flex-wrap:wrap; }
+  .sucursal-aviso { flex-basis:100%; color:var(--alerta); font-weight:600; }
+}

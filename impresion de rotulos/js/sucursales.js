@@ -24,15 +24,18 @@
   const CENTRAL = { clave: "central", nombre: "Casa Central (Villa María)" };
 
   let lista = [CENTRAL], mia = "central", actual = "central";
+  let desconocida = false; // no se pudo saber la sucursal (sin conexión y sin copia)
   const oyentes = [];
 
   const esSuper = () => !!(R.estado && R.estado.perfil && R.estado.perfil.rol === "superadmin");
   const config = (clave = actual) => CONFIG[clave] || CONFIG.central;
   const nombre = (clave = actual) => (lista.find(s => s.clave === clave) || { nombre: clave }).nombre;
 
-  // Después de entrar: la sucursal del usuario y la lista (sin la migración, todo queda en Central)
+  // Después de entrar: la sucursal del usuario y la lista (sin la migración, todo queda en Central).
+  // Sin conexión usa la copia guardada; si tampoco hay copia, falla y queda el aviso (sinDatos).
   async function cargar() {
     const [l, m] = await Promise.all([R.api.sucursales.listar(), R.api.sucursales.mia()]);
+    desconocida = false;
     lista = l.length ? l : [CENTRAL];
     mia = m && lista.some(s => s.clave === m) ? m : lista[0].clave;
     const antes = actual;
@@ -44,7 +47,8 @@
   function pintar() {
     const bar = $("sucursal-bar"), sel = $("sucursal-sel");
     const elegir = esSuper() && lista.length > 1;
-    bar.hidden = lista.length < 2;
+    bar.hidden = lista.length < 2 && !desconocida;
+    $("sucursal-aviso").hidden = !desconocida;
     sel.hidden = !elegir;
     $("sucursal-txt").hidden = elegir;
     $("sucursal-txt").textContent = nombre();
@@ -53,6 +57,12 @@
       sel.value = actual;
     }
     document.body.dataset.sucursal = actual;
+  }
+
+  // No se pudo leer la sucursal: queda Casa Central, pero avisando (no en silencio)
+  function sinDatos() {
+    desconocida = true;
+    pintar();
   }
 
   function elegir(clave) {
@@ -67,7 +77,7 @@
   }
 
   R.sucursal = {
-    CONFIG, iniciar, cargar, config, nombre,
+    CONFIG, iniciar, cargar, sinDatos, config, nombre,
     actual: () => actual, lista: () => lista,
     alCambiar: f => oyentes.push(f),
   };

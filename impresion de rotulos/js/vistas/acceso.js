@@ -57,6 +57,8 @@
     });
     $("salir").addEventListener("click", async () => {
       const cindy = R.api.auth.via() === "clerk";
+      const n = R.api.pendientes();
+      if (n && !(await R.util.confirmar(`Hay ${n} cambio${n === 1 ? "" : "s"} guardado${n === 1 ? "" : "s"} en esta PC sin subir a la base. No se pierde${n === 1 ? "" : "n"}: se sube${n === 1 ? "" : "n"} la próxima vez que alguien entre acá con conexión. ¿Salir igual?`, { aceptar: "Salir igual" }))) return;
       if (cindy && !(await R.util.confirmar("Se va a cerrar tu cuenta Cindy en todas las apps (Panel, rótulos y las demás). ¿Continuar?", { aceptar: "Salir" }))) return;
       await R.api.auth.salir({ cuentaCindy: cindy });
       R.vistaClientes.limpiar();

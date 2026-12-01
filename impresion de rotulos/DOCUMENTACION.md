@@ -46,7 +46,8 @@ impresion de rotulos/
 │  ├─ config.js               URL y clave PÚBLICA de Supabase.  ← completar
 │  ├─ utils.js                Utilidades sin lógica de negocio ($, esc, norm, toast…).
 │  ├─ rotulo.js               LÓGICA: dibujo del rótulo en SVG (geometría del Sheet).
-│  ├─ api.js                  DATOS: única parte que habla con Supabase.
+│  ├─ respaldo.js             Reintentos, copia local y aviso "sin conexión" (ver 8 sexies).
+│  ├─ api.js                  DATOS: única parte que habla con Supabase (con copia y cola de cambios).
 │  ├─ vistas/                 PANTALLA: cada archivo maneja una parte de la interfaz.
 │  │  ├─ acceso.js            Pantallas de login/carga/config y barra del usuario.
 │  │  ├─ rotulos.js           Envío, medida, remitente, vista previa e impresión.
@@ -314,6 +315,22 @@ Cada usuario pertenece a una sucursal y la página usa el rótulo, el remitente 
   - En el navegador: elegir cliente (trae el teléfono), mover un dato con las flechas (se guarda aparte del de Cindy), volver a Cindy (sin logo ni teléfono).
   - PDF con Chrome sin ventana: 1 hoja A4 con solo los datos, en la disposición de la foto.
   - Versión `?v=20261126.3`.
+
+## 8 sexies. Funciona sin base y sin internet (01/12/2026)
+
+Motivo: el 01/12 hubo ~3 minutos de errores 522 en la entrada de Supabase (la base estaba bien) y la página se trababa en el login. Se descartó un respaldo en MongoDB (necesita servidor propio, duplicar login/permisos y sincronizar dos bases). Todo se resolvió dentro de la página:
+
+1. **Reintentos** (`js/respaldo.js`, `R.respaldo.fetch`, se le pasa a Supabase con `global.fetch`): un pedido que falla por conexión (sin red, 52x, 503, 504) se repite 2 veces (0,8 s y 2,5 s). Las escrituras solo se repiten si el servidor no llegó a recibirlas (521/522/523/525/526/530), para no duplicar. Cada pedido se corta a los 12 s.
+2. **Copia en el navegador** (`localStorage`, claves `rotulos.respaldo.v1.copia.*`): cada lectura buena (clientes, transportes, config: remitentes y posiciones, perfil, sucursal, acceso a Facturación) se guarda. Sin conexión se usa la copia. Perfil, sucursal, acceso a Facturación y remitente Travel Blue van separados por usuario. Una lista de clientes vacía no pisa una copia con datos (señal de sesión caída). Con la base marcada como caída se usa la copia directo, sin esperar.
+3. **Cola de cambios** (`rotulos.respaldo.v1.cola`): guardar cliente (alta, cambios, baja), agregar transporte y "guardar para todos" (remitente, posiciones del remito) sin conexión quedan en la PC y se suben solos en orden cuando vuelve (revisión cada 20 s, al volver internet o con "Reintentar"). Un cliente creado sin conexión tiene id `local-…` hasta subirse (`rotulos.respaldo.v1.ids` guarda a qué id real pasó). Al subir un alta, si ya existe un cliente con ese nombre (y mismo DNI), se actualiza ese en vez de duplicar. Lo que la base rechace por otro motivo se descarta y se avisa.
+4. **Entrar sin conexión:** si la PC tenía la sesión abierta (login propio o cuenta Cindy) se entra con la copia del perfil. Sin conexión no se puede comprobar una contraseña nueva, y una PC sin copia avisa que hay que esperar. Si Clerk no responde, entra con la última cuenta Cindy de esa PC (se olvida al salir o si Clerk responde sin sesión).
+5. **Sucursal:** si no se puede saber (sin conexión y sin copia) queda Casa Central pero con aviso en rojo; ya no cambia a Central en silencio.
+6. **La página sin internet** (`sw.js`, service worker): guarda HTML, CSS, JS, el logo de Travel Blue, supabase-js y los scripts de Clerk. Siempre intenta primero la red (cada despliegue se ve enseguida) y usa lo guardado solo si la red o el hosting fallan. Borra las versiones viejas de cada archivo. `.htaccess` le pone `no-cache` a `sw.js`. El `<script>` de supabase-js lleva `crossorigin="anonymous"` para poder guardarlo.
+7. **Aviso:** barra arriba del panel (`#respaldo-bar`): "Sin conexión con la base…" con la fecha de la copia y los cambios por subir, y botón Reintentar. Al salir con cambios sin subir, pide confirmación (no se pierden: se suben en el próximo ingreso con conexión).
+
+Lo único que necesita conexión: entrar con una contraseña nueva, la administración de usuarios (Edge Function) y ver cambios hechos desde otra PC mientras no haya conexión. Si dos PC cambian el mismo cliente sin conexión, queda el último que se sube.
+
+Probado el 01/12/2026 con una base simulada que se cae a voluntad (los pedidos pasan por el fetch real con reintentos): entrar sin base (< 1 s con la copia), alta y edición de cliente sin base (se juntan en un solo cambio), edición de cliente existente, remitente "para todos" sin base, subida automática a los 20 s y con Reintentar (id local → real), sucursal sin copia (aviso), PC sin copia (mensaje en el login), contraseña sin conexión (mensaje), salir con cambios pendientes (confirmación), y la página abriendo con el servidor apagado (service worker). Versión `?v=20261201.1`.
 
 ## 9. Limitaciones y próximos pasos
 

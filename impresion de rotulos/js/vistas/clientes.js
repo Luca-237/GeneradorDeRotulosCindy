@@ -21,10 +21,17 @@
       clientes = await R.api.clientes.listar();
       cargadoEn = Date.now();
       // Si el cliente elegido cambió en otra PC, tomar la versión nueva
-      if (actual) actual = clientes.find(c => c.id === actual.id) || actual;
-      $("clientes-count").textContent = `${clientes.length} clientes en la base.`;
+      // (uno creado sin conexión cambia de id cuando se sube)
+      if (actual) { const id = R.api.clientes.resolverId(actual.id); actual = clientes.find(c => c.id === id) || actual; }
+      contar();
       if (!silencioso) toast("Lista de clientes actualizada.");
     } catch (e) { toast(e.message, "error"); }
+  }
+
+  function contar() {
+    $("clientes-count").textContent = R.respaldo.enLinea() === false
+      ? `${clientes.length} clientes (copia guardada en esta PC, sin conexión con la base).`
+      : `${clientes.length} clientes en la base.`;
   }
 
   // ---------- Búsqueda ----------
@@ -148,8 +155,8 @@
       const i = clientes.findIndex(c => c.id === fila.id);
       if (i >= 0) clientes[i] = fila; else clientes.push(fila);
       actual = fila; nuevo = false;
-      $("clientes-count").textContent = `${clientes.length} clientes en la base.`;
-      toast(destino ? "Cliente actualizado." : "Cliente guardado.");
+      contar();
+      toast(fila._pendiente ? R.respaldo.TEXTO_PENDIENTE : destino ? "Cliente actualizado." : "Cliente guardado.", "ok", fila._pendiente ? 6000 : 3500);
       return true;
     } catch (e) {
       toast(e.message, "error");
@@ -194,7 +201,8 @@
       for (const t of data.transportes || []) await R.api.transportes.agregar(t);
       await recargar();
       R.vistaTransportes.cargar(await R.api.transportes.listar());
-      toast(`Importación lista: ${nuevos.length} nuevos, ${cambios.length} actualizados.`);
+      toast(`Importación lista: ${nuevos.length} nuevos, ${cambios.length} actualizados.` +
+        (R.api.pendientes() ? " Sin conexión: quedaron en esta PC y se suben solos." : ""));
     } catch (e) {
       await recargar();
       toast("La importación se cortó: " + e.message, "error", 8000);
