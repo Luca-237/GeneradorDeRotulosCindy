@@ -341,6 +341,7 @@ El remito X no tiene hoja preimpresa. Se imprime **entero** (formulario y datos)
   - Letra **X** en el recuadro negro, sin "CÓDIGO N°".
   - La leyenda **"DOCUMENTO NO VÁLIDO COMO FACTURA"** arriba del número.
   - **Sin** el pie de imprenta ni el C.A.I. (no es comprobante fiscal).
+  - **Sin datos de la empresa** (02/12/2026, pedido de Luca: el X es en negro). No lleva "de Bag Store S.R.L.", dirección, teléfono, email, "IVA RESPONSABLE INSCRIPTO" ni la línea de CUIT, ingresos brutos e inicio de actividad. Queda solo "CINDY", sin "MAYORISTA", en letra sans negrita (Arial Black) y no en la serif del R, centrado en el recuadro; el de Travel Blue queda con su logo. Los rótulos del recuadro del cliente (Cond. IVA, CUIT, I. Brutos) siguen, porque son datos del cliente. Versión `?v=20261202.3`.
   - El SVG lleva la clase `remito-x`. En `css/remito.css`, `.remito.remito-x .formulario` se imprime y se ve sin gris. "Corregir impresora" mueve formulario y datos juntos.
 - **Datos como en la hoja X de la planilla** (`paraX()` en `js/remito.js`):
   - Fecha grande al lado de "Fecha:", partida ("25 / 11 / 2026", 14 pt).

@@ -184,15 +184,24 @@
     if (M.marca === "travelblue") {
       // Logo de Travel Blue (medido en la foto del remito 0201-00000083)
       g.push(`<image href="${LOGO_TRAVELBLUE}" x="13.9" y="12.2" width="67.8" height="24" preserveAspectRatio="xMinYMid meet"/>`);
-      g.push(t(31.9, 39.6, "de Bag Store S.R.L.", { tam: 3.3, estilo: "italic", largo: 32, ajuste: "spacingAndGlyphs" }));
+      if (!o.x) g.push(t(31.9, 39.6, "de Bag Store S.R.L.", { tam: 3.3, estilo: "italic", largo: 32, ajuste: "spacingAndGlyphs" }));
     } else {
-      g.push(t(15.1, 26.2, "CINDY", { familia: F_MARCA, tam: 16.5, largo: 58 }));
-      g.push(t(18.6, 32.7, "MAYORISTA", { tam: 3.3, largo: 52 }));
-      g.push(t(28.6, 38.7, "de Bag Store S.R.L.", { tam: 3.3, estilo: "italic", largo: 35.3, ajuste: "spacingAndGlyphs" }));
+      if (o.x) {
+        // Remito X: sin "MAYORISTA" y con otra letra (sans negrita, no la serif de la marca)
+        g.push(t(15.1, 34.6, "CINDY", { familia: "'Arial Black', Arial, Helvetica, sans-serif", peso: 900, tam: 15, largo: 58 }));
+      } else {
+        g.push(t(15.1, 26.2, "CINDY", { familia: F_MARCA, tam: 16.5, largo: 58 }));
+        g.push(t(18.6, 32.7, "MAYORISTA", { tam: 3.3, largo: 52 }));
+      }
+      if (!o.x) g.push(t(28.6, 38.7, "de Bag Store S.R.L.", { tam: 3.3, estilo: "italic", largo: 35.3, ajuste: "spacingAndGlyphs" }));
     }
-    g.push(t(11.1, 47.1, E.iva, { tam: 2.7, largo: 36.1, ajuste: "spacingAndGlyphs" }));
-    E.direccion.forEach((l, i) => g.push(t(110.3, 32 + i * 3.7, l, { tam: 2.8, anclar: "end" })));
-    g.push(t(110.3, 47.1, E.email, { tam: 2.8, anclar: "end", max: 46 }));
+    // Remito X (en negro): sin datos de la empresa. Ni razón social, ni dirección, teléfono,
+    // email, condición de IVA, CUIT, ingresos brutos ni inicio de actividad. Solo la marca.
+    if (!o.x) {
+      g.push(t(11.1, 47.1, E.iva, { tam: 2.7, largo: 36.1, ajuste: "spacingAndGlyphs" }));
+      E.direccion.forEach((l, i) => g.push(t(110.3, 32 + i * 3.7, l, { tam: 2.8, anclar: "end" })));
+      g.push(t(110.3, 47.1, E.email, { tam: 2.8, anclar: "end", max: 46 }));
+    }
     // Letra del comprobante
     g.push(`<rect x="113.4" y="25.5" width="18.5" height="12.8" rx="2" fill="#262626"/>`);
     if (o.x) {
@@ -204,7 +213,7 @@
       g.push(t(122.65, 37.2, FORMULARIO.codigo, { tam: 1.8, peso: 700, anclar: "middle", color: "#fff", max: 17 }));
     }
     g.push(t(140.1, 34.1, "Fecha:", { tam: 2.4 }));
-    g.push(t(126.6, 47.9, E.fiscal, { tam: 1.75, largo: 73.2, ajuste: "spacingAndGlyphs" }));
+    if (!o.x) g.push(t(126.6, 47.9, E.fiscal, { tam: 1.75, largo: 73.2, ajuste: "spacingAndGlyphs" }));
 
     // Cliente
     const k = B.cli;
