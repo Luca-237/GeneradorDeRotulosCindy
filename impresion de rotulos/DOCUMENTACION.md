@@ -358,11 +358,13 @@ El remito X no tiene hoja preimpresa. Se imprime **entero** (formulario y datos)
   - El Travel Blue X no se probó: el usuario de prueba es operador.
   - Versión `?v=20261201.3`.
 
-## 8 octies. Hojas por remito: el R sale 3 veces (01/12/2026)
+## 8 octies. Hojas por remito (01/12/2026, cambiado el 05/12/2026)
 
-- La hoja preimpresa del remito R son **3 hojas** (original, duplicado y triplicado) y las 3 tienen que salir impresas. "Hojas por remito" (en "Impresión") vale **3 para el R** y **1 para el X**. Se recuerda en cada PC, aparte para cada letra (`remitos.prefs.v1` → `copias_r` / `copias_x`).
-- Al imprimir, `imprimir()` clona la hoja (`.remito-hoja.copia`, oculta en pantalla) y en papel sale una por página (`break-after:page`, salvo la última). Las copias se borran con `afterprint`.
-- Probado con el botón real (con `window.print` anulado) y un PDF de Chrome sin ventana: el R salió en **3 páginas A4** iguales, solo con los datos, y el X en 1. Versión `?v=20261201.4`.
+- **Remito R de Cindy** (hoja preimpresa, Villa María y Córdoba): salen **3 hojas** (original, duplicado y triplicado). Hay que cargar las 3 preimpresas en ese orden.
+- **Travel Blue** (R y X) y **remito X**: sale **1 hoja**.
+- Es una regla fija (`copias()` en `js/vistas/remitos.js`): ya no hay campo "Hojas por remito".
+- Al imprimir, `imprimir()` clona la hoja (`.remito-hoja.copia`, oculta en pantalla). En papel sale una por página (`break-after:page`, salvo la última) y las copias se borran con `afterprint`.
+- **Probado (05/12/2026)** con el botón real, con `window.print` anulado: Cindy R 3 hojas, Cindy X 1, Travel Blue R 1, Travel Blue X 1. PDF de Chrome sin ventana: R en 3 páginas A4 y X en 1. Versión `?v=20261205.1`.
 
 ## 9. Limitaciones y próximos pasos
 

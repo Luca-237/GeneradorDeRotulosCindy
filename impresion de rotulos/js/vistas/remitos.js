@@ -320,7 +320,6 @@
     try {
       localStorage.setItem(LS_PREFS, JSON.stringify({
         x: $("rm-x").value, y: $("rm-y").value, zoom: $("rm-zoom").value, letra: $("rm-letra").value,
-        ["copias_" + $("rm-letra").value]: $("rm-copias").value, ["copias_" + (esX() ? "r" : "x")]: copiasGuardadas(esX() ? "r" : "x"),
         letras: $("rm-letras").checked, prefijo: $("rm-transporte-prefijo").checked,
       }));
     } catch (e) {}
@@ -330,7 +329,6 @@
     try { p = JSON.parse(localStorage.getItem(LS_PREFS)) || {}; } catch (e) {}
     $("rm-zoom").value = p.zoom === "real" ? "real" : "ajustar";
     $("rm-letra").value = p.letra === "x" ? "x" : "r";
-    $("rm-copias").value = copiasGuardadas($("rm-letra").value);
     cargarPos();
     $("rm-x").value = p.x || 0;
     $("rm-y").value = p.y || 0;
@@ -463,14 +461,9 @@
   }
 
   // ---------- Imprimir ----------
-  // Hojas por remito (por PC, aparte para R y X). R: 3 (original, duplicado, triplicado). X: 1.
-  function copiasGuardadas(letra) {
-    let p = {};
-    try { p = JSON.parse(localStorage.getItem(LS_PREFS)) || {}; } catch (e) {}
-    const n = parseInt(p["copias_" + letra], 10);
-    return n >= 1 && n <= 10 ? n : (letra === "x" ? 1 : 3);
-  }
-  const copias = () => Math.max(1, Math.min(10, parseInt($("rm-copias").value, 10) || 1));
+  // Hojas por remito: el R preimpreso de Cindy son 3 hojas (original, duplicado y triplicado)
+  // y salen las 3. Travel Blue y el remito X salen en 1 sola hoja.
+  const copias = () => (esX() || esTravelBlue() ? 1 : 3);
 
   async function imprimir() {
     const d = leerDatos();
@@ -552,7 +545,6 @@
     // Remito X: como la planilla, los bultos van también en letras ("( UN ) BULTO CERRADO")
     $("rm-letra").addEventListener("change", () => {
       if (esX()) $("rm-letras").checked = true;
-      $("rm-copias").value = copiasGuardadas($("rm-letra").value);
       aplicarModelo();
     });
     aplicarModelo();

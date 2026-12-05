@@ -11,10 +11,10 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&family=Karla:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%23e84e1b'/%3E%3Ctext x='16' y='23' text-anchor='middle' font-family='Georgia,serif' font-size='20' fill='%23fff'%3EC%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="css/app.css?v=20261202.3">
-<link rel="stylesheet" href="css/impresion.css?v=20261202.3">
-<link rel="stylesheet" href="css/remito.css?v=20261202.3">
-<link rel="stylesheet" href="css/sucursales.css?v=20261202.3">
+<link rel="stylesheet" href="css/app.css?v=20261205.1">
+<link rel="stylesheet" href="css/impresion.css?v=20261205.1">
+<link rel="stylesheet" href="css/remito.css?v=20261205.1">
+<link rel="stylesheet" href="css/sucursales.css?v=20261205.1">
 <!-- Tamaño de hoja para imprimir: lo escribe js/vistas/rotulos.js -->
 <style id="page-style"></style>
 <!-- Remito: A4 sin márgenes; lo escribe js/vistas/remitos.js (va después, así gana) -->
@@ -367,9 +367,7 @@
         <summary>Impresión</summary>
         <div class="hint" id="rm-hint-r"><strong>Remito R:</strong> se imprimen <strong>solo los datos</strong>, para completar la hoja preimpresa. El dibujo gris de la vista previa es la guía y no sale en papel. Poné la hoja preimpresa en la impresora.</div>
         <div class="hint" id="rm-hint-x" hidden><strong>Remito X:</strong> se imprime <strong>el remito completo</strong> (dibujo y datos) en una hoja A4 <strong>en blanco</strong>.</div>
-        <label for="rm-copias">Hojas por remito</label>
-        <input id="rm-copias" type="number" min="1" max="10" step="1" value="3">
-        <div class="hint">Cuántas hojas iguales salen al imprimir. Remito R: <strong>3</strong> (original, duplicado y triplicado de la hoja preimpresa: cargá las 3 en la impresora en ese orden). Se recuerda en esta computadora, aparte para R y para X.</div>
+        <div class="hint">Remito R de Cindy: salen <strong>3 hojas</strong> (original, duplicado y triplicado: cargá las 3 preimpresas en ese orden). Travel Blue y remito X: <strong>1 hoja</strong>.</div>
         <div class="hint">En el cuadro de impresión elegí papel <strong>A4</strong>, márgenes <strong>Ninguno</strong> y escala <strong>100 %</strong> (no "Ajustar").</div>
         <div class="row">
           <div><label for="rm-x">Corregir impresora → (mm)</label><input id="rm-x" type="number" min="-20" max="20" step="0.5" value="0"></div>
@@ -455,24 +453,24 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js" crossorigin="anonymous"></script>
 <!-- Configuración. Los ?v= obligan al navegador a bajar la versión nueva:
      al cambiar cualquier CSS/JS, subir el número en TODAS las líneas. -->
-<script src="js/config.js?v=20261202.3"></script>
+<script src="js/config.js?v=20261205.1"></script>
 <!-- Lógica (sin pantalla) -->
-<script src="js/utils.js?v=20261202.3"></script>
-<script src="js/rotulo.js?v=20261202.3"></script>
-<script src="js/rotulo-a4.js?v=20261202.3"></script>
-<script src="js/remito.js?v=20261202.3"></script>
-<script src="js/clerk.js?v=20261202.3"></script>
-<script src="js/respaldo.js?v=20261202.3"></script>
-<script src="js/api.js?v=20261202.3"></script>
-<script src="js/sucursales.js?v=20261202.3"></script>
+<script src="js/utils.js?v=20261205.1"></script>
+<script src="js/rotulo.js?v=20261205.1"></script>
+<script src="js/rotulo-a4.js?v=20261205.1"></script>
+<script src="js/remito.js?v=20261205.1"></script>
+<script src="js/clerk.js?v=20261205.1"></script>
+<script src="js/respaldo.js?v=20261205.1"></script>
+<script src="js/api.js?v=20261205.1"></script>
+<script src="js/sucursales.js?v=20261205.1"></script>
 <!-- Vistas (pantalla) -->
-<script src="js/vistas/rotulos.js?v=20261202.3"></script>
-<script src="js/vistas/transportes.js?v=20261202.3"></script>
-<script src="js/vistas/clientes.js?v=20261202.3"></script>
-<script src="js/vistas/usuarios.js?v=20261202.3"></script>
-<script src="js/vistas/remitos.js?v=20261202.3"></script>
-<script src="js/vistas/acceso.js?v=20261202.3"></script>
+<script src="js/vistas/rotulos.js?v=20261205.1"></script>
+<script src="js/vistas/transportes.js?v=20261205.1"></script>
+<script src="js/vistas/clientes.js?v=20261205.1"></script>
+<script src="js/vistas/usuarios.js?v=20261205.1"></script>
+<script src="js/vistas/remitos.js?v=20261205.1"></script>
+<script src="js/vistas/acceso.js?v=20261205.1"></script>
 <!-- Arranque -->
-<script src="js/main.js?v=20261202.3"></script>
+<script src="js/main.js?v=20261205.1"></script>
 </body>
 </html>
